@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCTB School Result Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for clean academic icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js for direct 1-click PDF download & landscape sheet export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar (Hidden during print) -->
+    <header class="navbar no-print">
+        <div class="nav-brand">
+            <img id="navSchoolLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231e3a8a'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white' font-family='Arial'>S</text></svg>" alt="School Logo" class="nav-logo">
+            <div>
+                <h1 id="navSchoolName">IDEAL MODEL HIGH SCHOOL</h1>
+                <span class="nav-subtitle">NCTB Curriculum Result & Academic Management System</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <button class="nav-btn active" data-tab="dashboard"><i class="fas fa-chart-line"></i> Dashboard</button>
+            <button class="nav-btn" data-tab="marks-entry"><i class="fas fa-edit"></i> Marks Entry</button>
+            <button class="nav-btn" data-tab="marksheet-view"><i class="fas fa-file-alt"></i> Individual Marksheet</button>
+            <button class="nav-btn" data-tab="tabulation-view"><i class="fas fa-table"></i> Class Tabulation Sheet</button>
+            <button class="nav-btn" data-tab="curriculum-settings"><i class="fas fa-book"></i> Subjects & NCTB Rules</button>
+            <button class="nav-btn" data-tab="school-settings"><i class="fas fa-cog"></i> School & Backup</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="dashboard" class="tab-content active no-print">
+            <div class="section-header">
+                <h2>Academic Overview & Quick Actions</h2>
+                <p>Manage students, compute class-wise merit positions automatically, and export NCTB-compliant reports.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statTotalStudents">0</h3>
+                        <p>Total Enrolled Students</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statPassedStudents">0</h3>
+                        <p>Total Passed Students</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold"><i class="fas fa-trophy"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statGpa5Students">0</h3>
+                        <p>GPA 5.00 Achievers</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-layer-group"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statActiveClasses">0</h3>
+                        <p>Active Classes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Quick Result Search (By Roll or Name)</h3>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar-group">
+                        <select id="dashSearchClass" class="form-control">
+                            <option value="">All Classes</option>
+                            <option value="Play">Play</option>
+                            <option value="Nursery">Nursery</option>
+                            <option value="KG">KG</option>
+                            <option value="Class 1">Class 1</option>
+                            <option value="Class 2">Class 2</option>
+                            <option value="Class 3">Class 3</option>
+                            <option value="Class 4">Class 4</option>
+                            <option value="Class 5">Class 5</option>
+                            <option value="Class 6">Class 6</option>
+                            <option value="Class 7">Class 7</option>
+                            <option value="Class 8">Class 8</option>
+                            <option value="Class 9">Class 9</option>
+                            <option value="Class 10">Class 10</option>
+                        </select>
+                        <input type="text" id="dashSearchQuery" class="form-control" placeholder="Enter Student Roll Number or Name...">
+                        <button class="btn btn-primary" onclick="quickSearchStudent()"><i class="fas fa-search"></i> Search Marksheet</button>
+                    </div>
+                    <div id="dashSearchResults" class="search-results-list"></div>
+                </div>
+            </div>
+
+            <div class="card mt-20">
+                <div class="card-header flex-between">
+                    <h3>Recent Student Records</h3>
+                    <div>
+                        <button class="btn btn-outline btn-sm" onclick="loadSampleData()"><i class="fas fa-database"></i> Load Demo Students (Class 9 & 8)</button>
+                        <button class="btn btn-primary btn-sm" onclick="switchTab('marks-entry')"><i class="fas fa-plus"></i> Add New Student Marks</button>
+                    </div>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Merit Pos.</th>
+                                <th>Roll</th>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Group</th>
+                                <th>Total Marks</th>
+                                <th>GPA</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentStudentsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MARKS ENTRY -->
+        <section id="marks-entry" class="tab-content no-print">
+            <div class="section-header flex-between">
+                <div>
+                    <h2>Student Registration & Marks Entry</h2>
+                    <p>Subjects automatically load based on NCTB Class & Group rules. Add custom subjects or components anytime.</p>
+                </div>
+                <button class="btn btn-secondary" onclick="resetMarksForm()"><i class="fas fa-redo"></i> Clear Form</button>
+            </div>
+
+            <form id="studentMarksForm" class="card">
+                <input type="hidden" id="editStudentInternalId" value="">
+                <div class="card-header">
+                    <h3>1. Student Information</h3>
+                </div>
+                <div class="card-body grid-3">
+                    <div class="form-group">
+                        <label>Student Full Name *</label>
+                        <input type="text" id="stuName" class="form-control" required placeholder="e.g., Tanvir Ahmed">
+                    </div>
+                    <div class="form-group">
+                        <label>Class Roll Number *</label>
+                        <input type="number" id="stuRoll" class="form-control" required placeholder="e.g., 1">
+                    </div>
+                    <div class="form-group">
+                        <label>Student Unique ID *</label>
+                        <input type="text" id="stuId" class="form-control" required placeholder="e.g., STU-2026-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Class *</label>
+                        <select id="stuClass" class="form-control" required onchange="onClassOrGroupChange()">
+                            <optgroup label="Pre-Primary & Primary (Play - Class 5)">
+                                <option value="Play">Play</option>
+                                <option value="Nursery">Nursery</option>
+                                <option value="KG">KG</option>
+                                <option value="Class 1">Class 1</option>
+                                <option value="Class 2">Class 2</option>
+                                <option value="Class 3">Class 3</option>
+                                <option value="Class 4">Class 4</option>
+                                <option value="Class 5">Class 5</option>
+                            </optgroup>
+                            <optgroup label="Junior Secondary (Class 6 - Class 8)">
+                                <option value="Class 6">Class 6</option>
+                                <option value="Class 7">Class 7</option>
+                                <option value="Class 8">Class 8</option>
+                            </optgroup>
+                            <optgroup label="Secondary / SSC (Class 9 - Class 10)">
+                                <option value="Class 9" selected>Class 9</option>
+                                <option value="Class 10">Class 10</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Section</label>
+                        <input type="text" id="stuSection" class="form-control" value="A" placeholder="e.g., A, Padma">
+                    </div>
+                    <div class="form-group" id="groupSelectContainer">
+                        <label>Group (For Class 9 & 10) *</label>
+                        <select id="stuGroup" class="form-control" onchange="onClassOrGroupChange()">
+                            <option value="Science">Science</option>
+                            <option value="Humanities">Humanities</option>
+                            <option value="Business Studies">Business Studies</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Exam Term / Name</label>
+                        <input type="text" id="stuExam" class="form-control" value="Annual Examination 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Session / Year</label>
+                        <input type="text" id="stuSession" class="form-control" value="2026">
+                    </div>
+                </div>
+
+                <div class="card-header flex-between">
+                    <h3>2. Subject-Wise Marks Entry (NCTB Component Rules Active)</h3>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addCustomSubjectRowToForm()">
+                        <i class="fas fa-plus-circle"></i> Add Extra Subject / Component
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="nctbRuleBanner" class="alert-info mb-15"></div>
+                    <div class="table-responsive">
+                        <table class="data-table entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Name</th>
+                                    <th>Paper Pair / Combine Pass</th>
+                                    <th>Full Marks</th>
+                                    <th>CQ / Written (Pass)</th>
+                                    <th>MCQ / Objective (Pass)</th>
+                                    <th>Practical (Pass)</th>
+                                    <th>Total</th>
+                                    <th>GPA</th>
+                                    <th>Grade</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marksEntryTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="form-footer mt-20 flex-between">
+                        <div class="live-summary">
+                            <span>Live Total: <strong id="liveTotalMarks">0</strong></span> |
+                            <span>Live GPA: <strong id="liveGpa">0.00</strong></span> |
+                            <span>Status: <strong id="liveStatus">-</strong></span>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save"></i> Save Student Result & Compute Position
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- TAB 3: INDIVIDUAL & BULK MARKSHEET VIEW -->
+        <section id="marksheet-view" class="tab-content">
+            <div class="control-panel card no-print mb-20">
+                <div class="card-body flex-wrap gap-10 align-center">
+                    <div class="form-group inline-group">
+                        <label>Class:</label>
+                        <select id="msClassFilter" class="form-control" onchange="populateMarksheetStudentDropdown()">
+                            <option value="Play">Play</option>
+                            <option value="Nursery">Nursery</option>
+                            <option value="KG">KG</option>
+                            <option value="Class 1">Class 1</option>
+                            <option value="Class 2">Class 2</option>
+                            <option value="Class 3">Class 3</option>
+                            <option value="Class 4">Class 4</option>
+                            <option value="Class 5">Class 5</option>
+                            <option value="Class 6">Class 6</option>
+                            <option value="Class 7">Class 7</option>
+                            <option value="Class 8">Class 8</option>
+                            <option value="Class 9" selected>Class 9</option>
+                            <option value="Class 10">Class 10</option>
+                        </select>
+                    </div>
+                    <div class="form-group inline-group">
+                        <label>Search Roll / Name:</label>
+                        <input type="text" id="msQuickRollSearch" class="form-control" placeholder="Roll or Name..." oninput="filterMarksheetBySearch()">
+                    </div>
+                    <div class="form-group inline-group">
+                        <label>Select Student:</label>
+                        <select id="msStudentSelect" class="form-control" onchange="renderSelectedMarksheet()"></select>
+                    </div>
+                    <div class="action-buttons ml-auto">
+                        <button class="btn btn-primary" onclick="printSingleMarksheet()"><i class="fas fa-print"></i> Print Marksheet</button>
+                        <button class="btn btn-success" onclick="downloadSingleMarksheetPDF()"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                        <button class="btn btn-warning" onclick="downloadAllClassMarksheetsPDF()"><i class="fas fa-copy"></i> Download All Class Marksheets (Merit Wise PDF)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable Marksheet Container -->
+            <div id="marksheetRenderArea"></div>
+        </section>
+
+        <!-- TAB 4: CLASS-WISE LANDSCAPE TABULATION SHEET (NOTICE BOARD) -->
+        <section id="tabulation-view" class="tab-content">
+            <div class="control-panel card no-print mb-20">
+                <div class="card-body flex-wrap gap-10 align-center">
+                    <div class="form-group inline-group">
+                        <label>Select Class:</label>
+                        <select id="tabClassSelect" class="form-control" onchange="renderTabulationSheet()">
+                            <option value="Play">Play</option>
+                            <option value="Nursery">Nursery</option>
+                            <option value="KG">KG</option>
+                            <option value="Class 1">Class 1</option>
+                            <option value="Class 2">Class 2</option>
+                            <option value="Class 3">Class 3</option>
+                            <option value="Class 4">Class 4</option>
+                            <option value="Class 5">Class 5</option>
+                            <option value="Class 6">Class 6</option>
+                            <option value="Class 7">Class 7</option>
+                            <option value="Class 8">Class 8</option>
+                            <option value="Class 9" selected>Class 9</option>
+                            <option value="Class 10">Class 10</option>
+                        </select>
+                    </div>
+                    <div class="form-group inline-group">
+                        <label>Filter Group:</label>
+                        <select id="tabGroupFilter" class="form-control" onchange="renderTabulationSheet()">
+                            <option value="ALL">All Groups Combined</option>
+                            <option value="Science">Science</option>
+                            <option value="Humanities">Humanities</option>
+                            <option value="Business Studies">Business Studies</option>
+                        </select>
+                    </div>
+                    <div class="action-buttons ml-auto">
+                        <button class="btn btn-primary" onclick="printTabulationSheet()"><i class="fas fa-print"></i> Print Landscape Sheet</button>
+                        <button class="btn btn-success" onclick="downloadTabulationLandscapePDF()"><i class="fas fa-file-pdf"></i> Download Landscape PDF (Notice Board)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tabulationRenderArea" class="tabulation-wrapper"></div>
+        </section>
+
+        <!-- TAB 5: NCTB CURRICULUM & SUBJECT MANAGER -->
+        <section id="curriculum-settings" class="tab-content no-print">
+            <div class="section-header">
+                <h2>NCTB Curriculum Subjects & Grading Rules</h2>
+                <p>Click any class below to inspect or customize its subjects, component marks (CQ, MCQ, Practical), pass marks, and combined paper rules.</p>
+            </div>
+
+            <div class="class-pills mb-20" id="curriculumClassPills"></div>
+
+            <div class="card">
+                <div class="card-header flex-between">
+                    <h3 id="selectedCurriculumTitle">Class 9 - Subjects Configuration</h3>
+                    <div>
+                        <button class="btn btn-outline btn-sm" onclick="resetClassCurriculumToDefault()"><i class="fas fa-undo"></i> Reset Class to NCTB Default</button>
+                        <button class="btn btn-primary btn-sm" onclick="openAddSubjectModal()"><i class="fas fa-plus"></i> Add Subject to Class</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="curriculumGroupTabs" class="mb-15"></div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Name</th>
+                                    <th>Group</th>
+                                    <th>Combined Pair ID</th>
+                                    <th>Full Marks</th>
+                                    <th>CQ Max / Pass</th>
+                                    <th>MCQ Max / Pass</th>
+                                    <th>Practical Max / Pass</th>
+                                    <th>Optional (4th Subject)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="curriculumSubjectsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SCHOOL SETTINGS & CSV BACKUP -->
+        <section id="school-settings" class="tab-content no-print">
+            <div class="section-header">
+                <h2>School Profile, Signatures & Data Backup</h2>
+                <p>Customize the institution name, address, logo, and authority titles for any school.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>School Identity & Marksheet Branding</h3>
+                    </div>
+                    <form id="schoolProfileForm" class="card-body">
+                        <div class="form-group">
+                            <label>School / Institution Name *</label>
+                            <input type="text" id="setSchoolName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>School Address / EIIN / Motto</label>
+                            <input type="text" id="setSchoolAddress" class="form-control" placeholder="e.g., Chittagong, Bangladesh | EIIN: 104521">
+                        </div>
+                        <div class="form-group">
+                            <label>Upload School Logo (PNG/JPG/SVG)</label>
+                            <input type="file" id="setSchoolLogoInput" class="form-control" accept="image/*" onchange="handleLogoUpload(event)">
+                            <div class="logo-preview-box mt-10">
+                                <img id="settingsLogoPreview" src="" alt="Logo Preview">
+                            </div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Left Signature Label</label>
+                                <input type="text" id="setSigLeft" class="form-control" value="Class Teacher">
+                            </div>
+                            <div class="form-group">
+                                <label>Middle Signature Label</label>
+                                <input type="text" id="setSigMid" class="form-control" value="Exam Controller">
+                            </div>
+                            <div class="form-group">
+                                <label>Right Signature Label</label>
+                                <input type="text" id="setSigRight" class="form-control" value="Principal / Headmaster">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-15"><i class="fas fa-save"></i> Save School Settings</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Local Storage & CSV Data Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-15">All student marks, custom subjects, and school settings are automatically saved in your browser's <strong>LocalStorage</strong>. Data remains safe even after closing or refreshing the browser.</p>
+                        
+                        <div class="backup-actions">
+                            <button class="btn btn-success btn-block mb-10" onclick="exportAllDataCSV()">
+                                <i class="fas fa-file-csv"></i> Download Full Result Backup (CSV)
+                            </button>
+                            <button class="btn btn-outline btn-block mb-10" onclick="exportFullJSONBackup()">
+                                <i class="fas fa-download"></i> Download Complete System Backup (JSON)
+                            </button>
+                            <div class="form-group mt-15">
+                                <label>Restore from JSON Backup File:</label>
+                                <input type="file" id="restoreJsonInput" class="form-control" accept=".json" onchange="importFullJSONBackup(event)">
+                            </div>
+                            <hr class="my-15">
+                            <button class="btn btn-danger btn-block" onclick="clearAllSystemData()">
+                                <i class="fas fa-trash-alt"></i> Reset / Clear All Stored Student Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Adding Subject to Curriculum -->
+    <div id="addSubjectModal" class="modal no-print">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Subject & Component Rules</h3>
+                <span class="close-modal" onclick="closeAddSubjectModal()">&times;</span>
+            </div>
+            <form id="newCurriculumSubjectForm">
+                <div class="form-group">
+                    <label>Subject Name *</label>
+                    <input type="text" id="newSubName" class="form-control" required placeholder="e.g., Arabic / Computer Science">
+                </div>
+                <div class="form-group" id="newSubGroupWrapper">
+                    <label>Group (For Class 9 & 10)</label>
+                    <select id="newSubGroup" class="form-control">
+                        <option value="Common">Common (All Groups)</option>
+                        <option value="Science">Science</option>
+                        <option value="Humanities">Humanities</option>
+                        <option value="Business Studies">Business Studies</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Combined Paper Pair Key (Optional — e.g., "bangla" or "english" to combine 2 papers for pass)</label>
+                    <input type="text" id="newSubPairKey" class="form-control" placeholder="Leave blank for standalone subject">
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>CQ Max Marks</label>
+                        <input type="number" id="newSubCqMax" class="form-control" value="70" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>MCQ Max Marks</label>
+                        <input type="number" id="newSubMcqMax" class="form-control" value="30" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Practical Max Marks</label>
+                        <input type="number" id="newSubPracMax" class="form-control" value="0" min="0">
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>CQ Pass Marks</label>
+                        <input type="number" id="newSubCqPass" class="form-control" value="23" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>MCQ Pass Marks</label>
+                        <input type="number" id="newSubMcqPass" class="form-control" value="10" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Practical Pass Marks</label>
+                        <input type="number" id="newSubPracPass" class="form-control" value="0" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="newSubIsOptional"> Optional / 4th Subject (Points above 2.00 added to GPA)</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Subject</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
